@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Scalar summaries with wrapper</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Scalar summaries with wrapper</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(MetaHunt)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span></code></pre></div>
+<div id="why-scalar-summaries" class="section level2">
+<h2>Why scalar summaries</h2>
+<p><code>metahunt()</code> predicts a function on the grid; conformal
+routines can return a band at every grid point. Often, though, the
+inferential target is a single number derived from that function:</p>
+<ul>
+<li>The average treatment effect (mean of a CATE function over a
+reference patient distribution).</li>
+<li>The treatment effect at a specific patient profile.</li>
+<li>The fraction of the population with a positive treatment
+effect.</li>
+<li>A contrast between two endpoints.</li>
+</ul>
+<p>For all of these, MetaHunt accepts a <code>wrapper</code> argument
+that <strong>collapses the predicted function to a scalar</strong>
+before any further calculation. The same wrapper is applied identically
+to predictions and to calibration residuals, so conformal coverage
+transfers directly to the scalar summary.</p>
+</div>
+<div id="the-wrapper-protocol" class="section level2">
+<h2>The wrapper protocol</h2>
+<p><code>apply_wrapper(F_mat, wrapper, grid_weights)</code> defines the
+contract.</p>
+<ul>
+<li><code>F_mat</code> is an <code>n</code>-by-<code>G_grid</code>
+numeric matrix; row <code>j</code> is one function on the grid.</li>
+<li>If <code>wrapper</code> is <code>NULL</code>,
+<code>apply_wrapper()</code> returns the weighted mean of each row using
+<code>grid_weights</code> (uniform <code>1/G_grid</code> by default),
+divided by <code>sum(grid_weights)</code>.</li>
+<li>If <code>wrapper</code> is a function, <code>apply_wrapper()</code>
+calls <code>apply(F_mat, 1, wrapper)</code>, which means <strong>the
+wrapper receives a single numeric vector of length
+<code>G_grid</code></strong> — one row of <code>F_mat</code> at a time —
+and must return a single numeric value.</li>
+</ul>
+<p>The contract therefore is:</p>
+<pre><code>wrapper :: numeric vector of length G_grid  -&gt;  numeric scalar</code></pre>
+<p>Any function satisfying that signature is a valid wrapper. The
+package then enforces post-hoc that the result is numeric and has
+exactly one entry per row.</p>
+</div>
+<div id="an-ate-example-with-grfcausal_forest" class="section level2">
+<h2>An ATE example with <code>grf::causal_forest</code></h2>
+<p>We simulate a multi-site clinical trial with <code>m = 8</code>
+sites. Each site has its own individual-level data <span class="math inline">\((Y, X, T)\)</span> where <span class="math inline">\(Y\)</span> is a continuous outcome, <span class="math inline">\(X\)</span> is a single patient covariate
+(<code>age</code>), and <span class="math inline">\(T\)</span> is binary
+treatment. The site-level CATE function <span class="math inline">\(\tau^{(i)}(\text{age}) = E[Y(1) - Y(0) \mid
+\text{age}, \text{site} = i]\)</span> varies across sites in a way that
+depends on the site’s metadata. Each site fits its own
+<code>grf::causal_forest</code> on its individual-level data, and shares
+only the fitted model — not the patient data — with us.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="dv">8</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>n_per_site <span class="ot">&lt;-</span> <span class="dv">200</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>G <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>W <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">year        =</span> <span class="fu">sample</span>(<span class="dv">2010</span><span class="sc">:</span><span class="dv">2020</span>, m, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="at">pct_treated =</span> <span class="fu">round</span>(<span class="fu">runif</span>(m, <span class="fl">0.3</span>, <span class="fl">0.6</span>), <span class="dv">2</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>)</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>site_data_list <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq_len</span>(m), <span class="cf">function</span>(i) {</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>  age <span class="ot">&lt;-</span> <span class="fu">runif</span>(n_per_site, <span class="dv">30</span>, <span class="dv">80</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>  T   <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n_per_site, <span class="dv">1</span>, W<span class="sc">$</span>pct_treated[i])</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>  site_eff <span class="ot">&lt;-</span> (W<span class="sc">$</span>year[i] <span class="sc">-</span> <span class="dv">2015</span>) <span class="sc">/</span> <span class="dv">5</span>   <span class="co"># site-level shift in CATE</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>  tau_age  <span class="ot">&lt;-</span> <span class="fl">0.02</span> <span class="sc">*</span> (age <span class="sc">-</span> <span class="dv">50</span>) <span class="sc">+</span> site_eff</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>  Y0  <span class="ot">&lt;-</span> <span class="fl">0.01</span> <span class="sc">*</span> age <span class="sc">+</span> <span class="fu">rnorm</span>(n_per_site, <span class="at">sd =</span> <span class="fl">0.5</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>  Y1  <span class="ot">&lt;-</span> Y0 <span class="sc">+</span> tau_age</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>  Y   <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(T <span class="sc">==</span> <span class="dv">1</span>, Y1, Y0)</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Y =</span> Y, <span class="at">age =</span> age, <span class="at">T =</span> T)</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>})</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">age =</span> <span class="fu">seq</span>(<span class="dv">30</span>, <span class="dv">80</span>, <span class="at">length.out =</span> G))</span></code></pre></div>
+<p>Each site fits its own <code>causal_forest</code>. We use
+<code>num.trees = 200</code> to keep the vignette fast; in practice you
+would use the default 2000 or more.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>cf_models <span class="ot">&lt;-</span> <span class="fu">lapply</span>(site_data_list, <span class="cf">function</span>(d)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  grf<span class="sc">::</span><span class="fu">causal_forest</span>(<span class="at">X =</span> <span class="fu">matrix</span>(d<span class="sc">$</span>age, <span class="at">ncol =</span> <span class="dv">1</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                     <span class="at">Y =</span> d<span class="sc">$</span>Y,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>                     <span class="at">W =</span> d<span class="sc">$</span>T,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>                     <span class="at">num.trees =</span> <span class="dv">200</span>))</span></code></pre></div>
+<p>We stack the per-site CATE estimates on the shared <code>age</code>
+grid into the <code>m</code>-by-<code>G</code> matrix
+<code>F_hat</code>. Here we pass an explicit <code>predict_fn</code> to
+illustrate the general pattern; the dispatch table inside
+<code>f_hat_from_models()</code> already knows how to call
+<code>causal_forest</code>, so for users on standard
+<code>grf::causal_forest</code>, the default <code>predict_fn</code> is
+sufficient and you can omit the <code>predict_fn</code> argument.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>cate_predict <span class="ot">&lt;-</span> <span class="cf">function</span>(model, grid) {</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">predict</span>(model, <span class="at">newdata =</span> <span class="fu">matrix</span>(grid<span class="sc">$</span>age, <span class="at">ncol =</span> <span class="dv">1</span>))<span class="sc">$</span>predictions)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>}</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>F_hat <span class="ot">&lt;-</span> <span class="fu">f_hat_from_models</span>(cf_models, grid, <span class="at">predict_fn =</span> cate_predict)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="fu">dim</span>(F_hat)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; [1]  8 30</span></span></code></pre></div>
+<p>We now fit <code>metahunt()</code> on <code>(F_hat, W)</code> and ask
+for the predicted ATE at a hypothetical new site.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">metahunt</span>(F_hat, W, <span class="at">K =</span> <span class="dv">3</span>, <span class="at">dfspa_args =</span> <span class="fu">list</span>(<span class="at">denoise =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>W_new <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">year =</span> <span class="dv">2018</span>, <span class="at">pct_treated =</span> <span class="fl">0.45</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>ate_pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">newdata =</span> W_new, <span class="at">wrapper =</span> mean)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>ate_pred</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; [1] 0.9247137</span></span></code></pre></div>
+<p>The scalar <code>ate_pred</code> is the predicted average treatment
+effect for a hypothetical new site with metadata
+<code>(year = 2018, pct_treated = 0.45)</code>, taking the unweighted
+mean over the 30-point age grid.</p>
+</div>
+<div id="three-custom-wrappers" class="section level2">
+<h2>Three custom wrappers</h2>
+<p>Below are three short, self-contained wrappers, each illustrating a
+different idea. All three are applied to the <code>F_hat</code>,
+<code>fit</code>, and <code>W_new</code> constructed in the previous
+section.</p>
+<div id="plain-mean" class="section level3">
+<h3>Plain <code>mean</code></h3>
+<p><code>mean</code> is already a function
+<code>numeric -&gt; numeric</code>, so it is a valid wrapper. With a
+uniform grid this is just the unweighted average of the function over
+the grid — i.e. the grid-uniform ATE.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">predict</span>(fit, <span class="at">newdata =</span> W_new, <span class="at">wrapper =</span> mean)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; [1] 0.9247137</span></span></code></pre></div>
+</div>
+<div id="restricted-positive-mean" class="section level3">
+<h3>Restricted positive mean</h3>
+<p>Suppose we only credit treatment effects that are positive (for
+example, in a cost-effectiveness setting). The wrapper averages
+<code>max(f(x), 0)</code> over the grid:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>restricted_pos_mean <span class="ot">&lt;-</span> <span class="cf">function</span>(f) <span class="fu">sum</span>(<span class="fu">pmax</span>(f, <span class="dv">0</span>)) <span class="sc">/</span> <span class="fu">length</span>(f)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">predict</span>(fit, <span class="at">newdata =</span> W_new, <span class="at">wrapper =</span> restricted_pos_mean)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; [1] 0.9247137</span></span></code></pre></div>
+<p>Because every row of <code>F_mat</code> is passed in turn,
+<code>f</code> inside the wrapper is just a numeric vector of length
+<code>G_grid</code>. <code>length(f)</code> is therefore the grid size,
+and dividing by it gives a uniform-weighted average.</p>
+</div>
+<div id="endpoint-contrast" class="section level3">
+<h3>Endpoint contrast</h3>
+<p>The difference <code>f(x_G) - f(x_1)</code> is a useful summary when
+the grid is ordered (e.g. age, dose, or time). For our age grid it is
+the gap in CATE between an 80-year-old and a 30-year-old patient at the
+new site:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>endpoint_contrast <span class="ot">&lt;-</span> <span class="cf">function</span>(f) f[<span class="fu">length</span>(f)] <span class="sc">-</span> f[<span class="dv">1</span>]</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">predict</span>(fit, <span class="at">newdata =</span> W_new, <span class="at">wrapper =</span> endpoint_contrast)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; [1] 0.7503231</span></span></code></pre></div>
+</div>
+</div>
+<div id="conformal-coverage-with-a-wrapper" class="section level2">
+<h2>Conformal coverage with a wrapper</h2>
+<p>When you pass <code>wrapper</code> into
+<code>split_conformal()</code> (or <code>cross_conformal()</code>, or
+<code>conformal_from_fit()</code>), conformity scores are computed
+<em>after</em> the wrapper, on a <strong>single shared
+quantile</strong>. The interval covers the wrapped scalar with the
+nominal level — not the underlying function pointwise.</p>
+<p>With only <code>m = 8</code> sites, we hold out a single site (the
+8th) and use the other seven for training plus calibration. The
+calibration set is small, so we use <code>alpha = 0.1</code> rather than
+<code>0.05</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># Use 7 sites for training+calibration, predict for the held-out 8th</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>tr_cal <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>; new <span class="ot">&lt;-</span> <span class="dv">8</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">split_conformal</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  F_hat[tr_cal, , <span class="at">drop =</span> <span class="cn">FALSE</span>],</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  W[tr_cal, , <span class="at">drop =</span> <span class="cn">FALSE</span>],</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  W[new, , <span class="at">drop =</span> <span class="cn">FALSE</span>],</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>  <span class="at">K =</span> <span class="dv">3</span>, <span class="at">wrapper =</span> mean, <span class="at">alpha =</span> <span class="fl">0.1</span>, <span class="at">cal_frac =</span> <span class="fl">0.5</span>, <span class="at">seed =</span> <span class="dv">1</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  <span class="at">dfspa_args =</span> <span class="fu">list</span>(<span class="at">denoise =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>)</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; Warning in .build_conformal_output(obs_cal = F_cal, pred_cal = pred_cal, : With</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; n_cal = 3 and alpha = 0.1, the conformal quantile is infinite; intervals are</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; unbounded. Increase calibration size or use a larger `alpha`.</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">prediction =</span> res<span class="sc">$</span>prediction,</span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a>           <span class="at">lower      =</span> res<span class="sc">$</span>lower,</span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a>           <span class="at">upper      =</span> res<span class="sc">$</span>upper)</span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co">#&gt;   prediction lower upper</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="co">#&gt; 1 -0.8307923  -Inf   Inf</span></span></code></pre></div>
+<p>With only 8 sites in this realistic example, an empirical-coverage
+check on a single held-out site is not informative — for coverage
+diagnostics, use a leave-one-out loop or simulate a larger study count.
+See <code>?coverage</code> for the helper function and the
+<code>conformal-prediction</code> vignette for split-conformal at
+scale.</p>
+</div>
+<div id="pointwise-vs-scalar-quick-reference" class="section level2">
+<h2>Pointwise vs scalar — quick reference</h2>
+<table>
+<colgroup>
+<col width="16%" />
+<col width="41%" />
+<col width="42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspect</th>
+<th>Pointwise (<code>wrapper = NULL</code>)</th>
+<th>Scalar (<code>wrapper</code> supplied)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Output shape</td>
+<td><code>nrow(W_new)</code> x <code>G_grid</code> matrix</td>
+<td>length-<code>nrow(W_new)</code> numeric vector</td>
+</tr>
+<tr class="even">
+<td>Conformal quantile</td>
+<td>one per grid point (length-<code>G_grid</code>)</td>
+<td>a single scalar</td>
+</tr>
+<tr class="odd">
+<td>Coverage guarantee</td>
+<td>per grid point, marginally (not joint over grid)</td>
+<td>for the scalar summary, marginally</td>
+</tr>
+<tr class="even">
+<td>Best for</td>
+<td>visualising the predicted function with a band</td>
+<td>reporting a single number with a valid CI</td>
+</tr>
+<tr class="odd">
+<td>Example call</td>
+<td><code>split_conformal(F, W, W_new, K = 3)</code></td>
+<td><code>split_conformal(F, W, W_new, K = 3, wrapper = mean)</code></td>
+</tr>
+</tbody>
+</table>
+<p>A pointwise band is a visualisation aid; a scalar interval is the
+right object for an inferential claim about a specific functional. Pick
+the wrapper that matches the question you actually want to answer, and
+let the conformal machinery do the rest.</p>
+</div>
+<div id="see-also" class="section level2">
+<h2>See also</h2>
+<ul>
+<li><code>vignette(&quot;data-prep&quot;)</code> — building <code>F_hat</code>
+from per-site fitted models (including the
+<code>grf::causal_forest</code> dispatch and the <code>predict_fn</code>
+escape hatch used here).</li>
+<li><code>vignette(&quot;conformal-prediction&quot;)</code> — split- and
+cross-conformal routines at scale, including empirical-coverage
+diagnostics that need more than a handful of held-out sites.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
